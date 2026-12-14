@@ -1,7 +1,7 @@
 CREATE DATABASE IF NOT EXISTS shopease
 CHARACTER SET utf8mb4;
 
-USE myshope;
+USE shopease;
 CREATE TABLE if not Exists users(
   id int AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(20) NOT null,
@@ -10,3 +10,4 @@ CREATE TABLE if not Exists users(
   is_verified BOOLEAN not NULL DEFAULT FALSE,
   created_at TIMESTAMP not NULL DEFAULT CURRENT_TIMESTAMP
 );
+select*from users;

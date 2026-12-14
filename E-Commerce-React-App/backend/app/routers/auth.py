@@ -28,11 +28,12 @@ def register(user:RegisterInput,db:Database):
     try:
         with db.cursor() as cursor:
             cursor.execute(
-                """INSERT INTO USERS(name,email,password_hash)
-                VALUES(%S,%S,%S)""",(user.name,email,password_hash),
+                """INSERT INTO USERS(name,email, password_harsh)
+                VALUES(%s,%s,%s)""",
+                (user.name,email,hashed_password),
             )
             result=RegisteredUser(
-                id.cursor.lastrowid,
+                id=cursor.lastrowid,
                 name=user.name,
                 email=email,is_verified=False,
             )

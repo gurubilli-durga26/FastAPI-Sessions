@@ -10,12 +10,10 @@ from fastapi.middleware.cors import CORSMiddleware
 app=FastAPI(title="E-commerce Project")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
-    allow_methods=["GET,POST"],
-    allow_headers=["Content-Type"],
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["GET", "POST", "OPTIONS"],  # Fixed: separate strings in the list
+    allow_headers=["*"],                       # Recommended: allows Content-Type, Authorization, etc.
+    allow_credentials=True,
 )
 app.include_router(auth.router)
 @app.get("/health/db")

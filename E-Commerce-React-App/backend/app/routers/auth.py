@@ -4,11 +4,27 @@ from mysql.connector import Error,IntegrityError,errorcode
 from pydantic import BaseModel,Field,ConfigDict,EmailStr,StringConstraints
 from pwdlib import PasswordHash
 from database import Database
+import hmac
+import secrets
+import logging
+import os
+import smtplib
+import ssl
+from contextlib import contextmanager
+from datetime import datetime,timedelta,timezone
+from email.message import EmailMessage
 #Registration endpoint...
 
 router=APIRouter(prefix="/auth",tags=["auth"])
-hasher=PasswordHash.recommended()
-
+password_hasher=PasswordHash.recommended()
+logger=logging.getLogger("uvicorn.error")
+#now otp validations
+OTP_LIFETIME=timedelta(minutes=5)
+OTP_RESEND_DELAY=timedelta(seconds=60)
+OTP_MAX_ATTEMPTS=5
+SEND_OTP_RESPONSE={
+    "message":"if the account needs verification,a code will be sent"
+}
 class RegisterInput(BaseModel):
     model_config=ConfigDict(extra="forbid")
     name:Annotated[str,StringConstraints(strip_whitespace=True,min_length=2,max_length=50)]

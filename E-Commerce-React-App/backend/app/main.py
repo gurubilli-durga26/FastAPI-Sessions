@@ -3,6 +3,8 @@ from database import Database
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from dotenv import load_dotenv
+load_dotenv()
 #this cors--> Cross - origin resource sharing 
 #to tell the resources to be shared 
 from routers import auth

@@ -75,8 +75,40 @@ def hash_otp(user_id:int,otp:str)->str:
                        f"{user_id}:{otp}".encode("utf-8"),
                        "sha256",
                        ).hex()
-
-
+#Define Send OTP function
+def send_otp_email(email:str,otp:str):
+    host = os.getenv("SMTP_HOST","").strip()
+    port = os.getenv("SMTP_PORT","").strip()
+    username = os.getenv("SMTP_USER","").strip()
+    password = "".join(os.getenv("SMTP_APP_PASSWORD","").split())
+    settings = {
+        "SMTP_HOST":host,
+        "SMTP_PORT":port,
+        "SMTP_USER":username,
+        "SMTP_APP_PASSWORD":password
+    }
+    #below list comprehension will validate the settings
+    missing = [name for name ,value in settings.items()
+               if not value]
+    print(missing)
+    if missing:
+        raise ValueError(f'Missing SMTP Settings:\
+                         {','.join(missing)}')
+    message= EmailMessage()
+    message["From"] = username
+    message["To"] = email
+    message["Subject"] = "ShopEase Email Verification"
+    #set the body of the mail
+    message.set_content(
+        f"Your ShopEase Verification code is {otp}.\n\n"
+        "This OTP is secure and make sure to login early."
+        "Expires in 5minutes."
+    )
+    with smtplib.SMTP(host,int(port),timeout=15) as smtp:
+        smtp.starttls(context=ssl.create_default_context())
+        smtp.login(username,password)
+        smtp.send_message(message)  
+        
 @router.post("/register",response_model=RegisteredUser,status_code=201)
 def register(user:RegisterInput,db:Database):
     email=user.email.lower()

@@ -186,3 +186,22 @@ def send_otp(payload:SendOTPInput,db:Database):
                 detail="Could not send Verification mail"
             )from error
     return SEND_OTP_RESPONSE
+@router.post('/verify-otp')
+def verify_otp(body:VerifyOTPInput,db:Database):
+    email=body.email.lower()
+    with db.cursor(dictionary=True,buffered=True) as cursor:
+        cursor.execute(
+            """SELECT id,is_verified,otp_hash,otp_attempts,
+            otp_expires_at>UTC_TIMESTAMP() as otp_valid
+            FROM USERS WHERE email=%s FOR UPDATE
+            """,(email,),
+        )
+        user=cursor.fetchone()
+        if user is None or user["is_verified"] or not user["otp_hash"]:
+            raise HTTPException(status_code=400,detail="Invalid or Expired verification code")
+        expires_at=user["otp_expires_at"]
+        if expires_at is None or utc_now>=expires_at:
+            raise HTTPException(status_code=400,detail="Code Expired,request a new one")
+        if user["otp_attempts"]>=OTP_MAX_ATTEMPTS:
+            raise HTTPException(status_code=429,
+                                detail="Too many attempts.")

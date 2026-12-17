@@ -187,8 +187,8 @@ def send_otp(payload:SendOTPInput,db:Database):
             )from error
     return SEND_OTP_RESPONSE
 @router.post('/verify-otp')
-def verify_otp(body:VerifyOTPInput,db:Database):
-    email=body.email.lower()
+def verify_otp(payload:VerifyOTPInput,db:Database):
+    email=str(payload.email).lower()
     with db.cursor(dictionary=True,buffered=True) as cursor:
         cursor.execute(
             """SELECT id,is_verified,otp_hash,otp_attempts,
@@ -205,3 +205,26 @@ def verify_otp(body:VerifyOTPInput,db:Database):
         if user["otp_attempts"]>=OTP_MAX_ATTEMPTS:
             raise HTTPException(status_code=429,
                                 detail="Too many attempts.")
+        matches=hmac.compare_digest(
+            user['otp_hash'],
+            hash_otp(user["id"],payload.otp)
+        )
+        if matches:
+            cursor.execute(
+                """UPDATE USERS
+                SET IV_VERIFIED=1,otp_hash=Null,
+                otp_expires_at=NULL,otp_attempts=0
+                where id=%s""",(user["id"],),
+            )
+        else:
+            cursor.execute(
+                """UPDATE USERS SET
+                otp_attempts=otp_attempts+1 where
+                id=%s""",(user["id"],),
+            )
+    #Raise the transaction commits so failed attempt is saved
+    if not matches:
+        raise HTTPException(status_code=400,
+                            detail="Incorrect Verification code")
+    return {"message":"Email Verified Successfully",
+            "is_verified":True}

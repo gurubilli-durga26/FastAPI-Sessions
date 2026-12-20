@@ -39,17 +39,12 @@ function AppRoutes() {
   path="/register"
   element={<Register />}
 />
-
-<Route
-  path="/login"
-  element={<Login />}
-/>
+<Route path="/login" element={<Login setUser={setUser} />} />
+<Route path="/verify-email" element={<VerifyEmail />} />
 <Route
   path="/logout"
   element={<Logout />}
 />
-
-
 <Route
   path="/wishlist"
   element={<Wishlist />}

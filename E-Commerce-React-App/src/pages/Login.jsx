@@ -1,15 +1,16 @@
 import { useState } from "react";
 import api from "../services/api";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
-function Login() {
+export default function Login({ setUser }) {
 
   const navigate = useNavigate();
+  const {state} = useLocation();
 
-  const [email, setEmail] = useState("");
 
-  const [password, setPassword] =
-    useState("");
+  const [email, setEmail] = useState(state?.email ?? "");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false); 
 
   async function handleSubmit(e) {
 
@@ -67,6 +68,3 @@ function Login() {
 </div>
   );
 }
-
-
-export default Login;

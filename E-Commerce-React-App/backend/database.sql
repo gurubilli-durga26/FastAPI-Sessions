@@ -11,5 +11,3 @@ CREATE TABLE if not Exists users(
   created_at TIMESTAMP not NULL DEFAULT CURRENT_TIMESTAMP
 );
 select*from users;
-DELETE FROM users
-WHERE id IS NULL;

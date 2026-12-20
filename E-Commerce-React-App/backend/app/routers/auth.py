@@ -391,13 +391,13 @@ def login(payload:LoginInput,db:Database):
     email = str(payload.email).lower()
     with db.cursor(dictionary=True) as cursor:
         cursor.execute(
-            """SELECT id,name,email,password_hash,is_verified
+            """SELECT id,name,email,password_harsh,is_verified
             from USERS where email = %s""",
             (email,),
         )
         user = cursor.fetchone()
     if user is None or not password_hasher.verify(payload.password,
-                                                  user["password_hash"]):
+                                                  user["password_harsh"]):
         raise HTTPException(status_code=401,
                             detail="Invalid email or password")
     if not user["is_verified"]:

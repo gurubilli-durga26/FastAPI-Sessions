@@ -24,25 +24,22 @@ function Navbar() {
         Products
       </Link>
 
-      {!user && (
+      {user ? (
         <>
-          <Link to="/register">
-            Register
-          </Link>
-
-          <Link to="/login">
-            Login
+          <span>
+            <span style={{color:"red"}}>
+              Welcome,{user.name}
+            </span>
+            </span>
+          <Link to="/logout" onClick={onLogout}>
+            Logout
           </Link>
         </>
-
-
-
-      )}
-
-        {user && (
-        <Link to="/logout">
-          Logout
-        </Link>
+      ) : (
+        <>
+          <Link to="/register">Register</Link>
+          <Link to="/login">Login</Link>
+        </>
       )}
  <Link to="/wishlist">
         Wishlist ({wishlist.length})
@@ -52,4 +49,4 @@ function Navbar() {
   );
 }
 
-export default Navbar
+export default Navbar;

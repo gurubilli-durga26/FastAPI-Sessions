@@ -45,7 +45,14 @@ def test_db(db:Database):
     cursor.execute("SELECT 1")
     result=cursor.fetchone()
     return {"status":"Connected to MySQL","result":result}
-
+@app.get('/products')
+def get_products(db:Database):
+    with db.cursor(dictionary=True) as cursor:
+        cursor.execute(
+            """SELECT id,name,brand,price,image,category,budget,
+            rating from catalog_products order by id"""
+        )
+        return cursor.fetchall()
 
 
 if __name__=="__main__":

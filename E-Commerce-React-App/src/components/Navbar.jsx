@@ -1,28 +1,13 @@
 import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 
-function Navbar() {
+function Navbar({ user, onLogout }) {
+  const wishlist = useSelector((state) => state.wishlist);
 
-  const user =
-    JSON.parse(
-      localStorage.getItem("user")
-    );
-
-
-
-  const wishlist = useSelector(
-    state => state.wishlist
-  );
   return (
     <nav>
-
-      <Link to="/">
-        Home
-      </Link>
-
-      <Link to="/products">
-        Products
-      </Link>
+      <Link to="/">Home</Link>
+      <Link to="/products">Products</Link>
 
       {user ? (
         <>
@@ -41,10 +26,8 @@ function Navbar() {
           <Link to="/login">Login</Link>
         </>
       )}
- <Link to="/wishlist">
-        Wishlist ({wishlist.length})
-      </Link>
 
+      <Link to="/wishlist">Wishlist ({wishlist.length})</Link>
     </nav>
   );
 }

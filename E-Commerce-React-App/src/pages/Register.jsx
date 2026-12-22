@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 
 export default function Register() {
@@ -13,7 +13,6 @@ export default function Register() {
     const form = event.currentTarget;
     const { name, email, password } = Object.fromEntries(new FormData(form));
 
-    setMessage("");
     setError("");
     setSaving(true);
 
@@ -67,11 +66,10 @@ export default function Register() {
             />
           </label>
 
-          <button className="submit-btn" disabled={saving}>
+          <button type="submit" className="submit-btn" disabled={saving}>
             {saving ? "Registering…" : "Register"}
           </button>
 
-          {message && <p role="status">{message}</p>}
           {error && <p role="alert">{error}</p>}
         </form>
       </div>
